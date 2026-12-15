@@ -1,0 +1,2345 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="轻算是一个简单好用的在线四则计算器，支持括号、小数、键盘输入与计算历史，纯前端运行，打开网页即可使用。">
+  <meta name="theme-color" content="#f5efe2">
+  <meta name="color-scheme" content="light">
+  <title>轻算 · 简单好用的在线计算器</title>
+  <!-- 单文件部署版：由 site 目录中的 HTML、CSS、JavaScript 合并生成 -->
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTgiIGZpbGw9IiMxNzMzMmYiLz4KICA8cGF0aCBkPSJNMTggMjJoMTRNMjUgMTV2MTQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZjhlYyIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8cGF0aCBkPSJNMzYgNDBoMTMiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmYjM4YSIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8Y2lyY2xlIGN4PSI0OCIgY3k9IjE4IiByPSIzIiBmaWxsPSIjZWY2YzM4Ii8+Cjwvc3ZnPgo=" type="image/svg+xml">
+  <style>
+/* ============================================================
+   轻算 · 样式
+   配色：暖纸色背景 + 深墨绿文字 + 橙色强调
+   ============================================================ */
+
+:root {
+  --paper: #f4eee1;
+  --paper-deep: #ece1cf;
+  --surface: #fffdf7;
+  --surface-soft: #faf4e8;
+  --ink: #17332f;
+  --ink-soft: #425a53;
+  --muted: #7a877e;
+  --line: #e4dac8;
+  --line-strong: #d6c8b2;
+  --orange: #ef6c38;
+  --orange-deep: #cb4b1d;
+  --orange-soft: #ffe3d4;
+  --green: #1f4b42;
+  --green-soft: #e2eee6;
+  --shadow: 0 28px 70px rgba(43, 56, 46, 0.12);
+  --radius-xl: 30px;
+  --radius-lg: 20px;
+  --radius-md: 16px;
+  --font-sans: "Aptos", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-number: "Bahnschrift", "DIN Alternate", "Aptos Display", "Segoe UI", sans-serif;
+  --font-mono: "Cascadia Mono", "Consolas", "SFMono-Regular", monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  overflow-x: hidden;
+  background:
+    radial-gradient(circle at 12% 8%, #fcf6ea 0, transparent 34%),
+    linear-gradient(145deg, #f5f0e4 0%, #f1e8d8 100%);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button,
+output {
+  font: inherit;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: rgba(239, 108, 56, 0.24);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 100;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: #fffaf0;
+  font-size: 13px;
+  text-decoration: none;
+  transform: translateY(-160%);
+  transition: transform 0.18s ease;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+.background {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.background-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(31, 75, 65, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(31, 75, 65, 0.04) 1px, transparent 1px);
+  background-size: 34px 34px;
+  -webkit-mask-image: radial-gradient(ellipse at 60% 42%, #000 0%, transparent 72%);
+  mask-image: radial-gradient(ellipse at 60% 42%, #000 0%, transparent 72%);
+}
+
+.background-orb {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.background-orb-one {
+  top: -210px;
+  right: -90px;
+  width: 560px;
+  height: 560px;
+  background: radial-gradient(circle at 40% 40%, rgba(239, 108, 56, 0.22), transparent 66%);
+}
+
+.background-orb-two {
+  bottom: -310px;
+  left: -220px;
+  width: 720px;
+  height: 720px;
+  background: radial-gradient(circle at 50% 50%, rgba(31, 75, 65, 0.14), transparent 67%);
+}
+
+.page {
+  width: min(1240px, 100%);
+  margin: 0 auto;
+  padding: 20px 32px 22px;
+}
+
+/* ---------- 顶部 ---------- */
+
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 14px;
+}
+
+.brand:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 4px;
+}
+
+.brand-mark {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #26574c, #173b34);
+  box-shadow: 0 12px 26px rgba(22, 50, 46, 0.23);
+  color: #fff8ec;
+  transform: rotate(-4deg);
+}
+
+.brand-mark span {
+  position: absolute;
+  font-family: var(--font-number);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.brand-plus {
+  top: 9px;
+  left: 10px;
+  font-size: 20px;
+}
+
+.brand-minus {
+  right: 9px;
+  bottom: 10px;
+  color: #ffbd98;
+  font-size: 25px;
+}
+
+.brand-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.brand-copy strong {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 2.5px;
+  line-height: 1.1;
+}
+
+.brand-copy span {
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+}
+
+.header-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  padding: 9px 14px;
+  border: 1px solid rgba(214, 200, 178, 0.7);
+  border-radius: 999px;
+  background: rgba(255, 253, 247, 0.6);
+  color: var(--ink-soft);
+  font-size: 12px;
+  line-height: 1.4;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.live-dot {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4c8c6b;
+  box-shadow: 0 0 0 4px rgba(76, 140, 107, 0.13);
+}
+
+/* ---------- 主体布局 ---------- */
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 760px);
+  align-items: center;
+  gap: clamp(30px, 4.2vw, 64px);
+  padding: 46px 0 34px;
+}
+
+.intro {
+  min-width: 0;
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 18px;
+  color: var(--orange-deep);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2.3px;
+}
+
+.eyebrow-line {
+  display: inline-block;
+  width: 28px;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--orange);
+}
+
+.intro h1 {
+  margin: 0;
+  font-size: clamp(46px, 4.6vw, 64px);
+  font-weight: 800;
+  letter-spacing: -2.4px;
+  line-height: 1.16;
+}
+
+.highlight {
+  color: var(--orange-deep);
+  background: linear-gradient(transparent 69%, rgba(239, 108, 56, 0.25) 69%);
+}
+
+.lede {
+  max-width: 390px;
+  margin: 22px 0 0;
+  color: var(--ink-soft);
+  font-size: 15px;
+  line-height: 1.85;
+}
+
+.feature-chips {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  margin: 26px 0 22px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 7px;
+  width: 100%;
+  padding: 7px 11px 7px 8px;
+  border: 1px solid rgba(214, 200, 178, 0.72);
+  border-radius: 999px;
+  background: rgba(255, 253, 247, 0.58);
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.chip i {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 22px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: var(--orange-soft);
+  color: var(--orange-deep);
+  font-family: var(--font-number);
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.shortcut-card {
+  max-width: 390px;
+  padding: 14px 16px;
+  border: 1px dashed rgba(160, 139, 108, 0.55);
+  border-radius: 18px;
+  background: rgba(255, 253, 247, 0.45);
+}
+
+.shortcut-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.shortcut-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 25px;
+  height: 25px;
+  border-radius: 8px;
+  background: var(--green);
+  color: #fff8ec;
+  font-size: 13px;
+  line-height: 1;
+}
+
+.shortcut-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 11px 0 9px;
+}
+
+kbd {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 3px 8px;
+  border: 1px solid rgba(214, 200, 178, 0.88);
+  border-bottom-color: rgba(178, 159, 129, 0.8);
+  border-radius: 8px;
+  background: #fffdf7;
+  box-shadow: 0 2px 0 rgba(160, 140, 108, 0.18);
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.shortcut-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.privacy-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 17px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+/* ---------- 主卡片 ---------- */
+
+.app-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.26fr) minmax(240px, 0.84fr);
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.76);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  box-shadow:
+    var(--shadow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.calculator-panel {
+  min-width: 0;
+  padding: 24px;
+  background: var(--surface);
+}
+
+.history-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 24px 22px;
+  border-left: 1px solid rgba(214, 200, 178, 0.84);
+  background:
+    radial-gradient(circle at 100% 0%, rgba(255, 250, 238, 0.85), transparent 45%),
+    linear-gradient(180deg, #f4eddf 0%, #efe5d2 100%);
+}
+
+.panel-head,
+.history-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.panel-head {
+  margin-bottom: 14px;
+}
+
+.history-head {
+  margin-bottom: 14px;
+}
+
+.panel-kicker {
+  margin: 0 0 4px;
+  color: var(--orange-deep);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 2.1px;
+}
+
+.history-panel .panel-kicker {
+  color: var(--green);
+}
+
+.panel-head h2,
+.history-head h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px;
+  border: 1px solid #d1e3d7;
+  border-radius: 999px;
+  background: var(--green-soft);
+  color: #3b6255;
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-pill span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #4b8c69;
+}
+
+/* ---------- 显示屏 ---------- */
+
+.display {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 148px;
+  overflow: hidden;
+  padding: 15px 18px 13px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background:
+    linear-gradient(145deg, rgba(255, 253, 247, 0.84), rgba(246, 237, 221, 0.95)),
+    linear-gradient(90deg, #fbf6eb, #f5ecdd);
+}
+
+.display::before {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(22, 50, 46, 0.065) 1px, transparent 1px);
+  background-size: 14px 14px;
+  content: "";
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.display > * {
+  position: relative;
+  z-index: 1;
+}
+
+.display.is-pulsing {
+  animation: display-pulse 0.42s ease;
+}
+
+@keyframes display-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(239, 108, 56, 0);
+  }
+  35% {
+    box-shadow: 0 0 0 5px rgba(239, 108, 56, 0.14);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(239, 108, 56, 0);
+  }
+}
+
+.display-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.display-caption {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+}
+
+.display-mode {
+  padding: 3px 9px;
+  border: 1px solid rgba(214, 200, 178, 0.58);
+  border-radius: 999px;
+  background: rgba(255, 253, 247, 0.75);
+  color: var(--ink-soft);
+  font-size: 10px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.expression {
+  min-height: 31px;
+  margin-top: 4px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  color: var(--ink);
+  font-family: var(--font-number);
+  font-size: 25px;
+  font-weight: 500;
+  letter-spacing: 0.2px;
+  line-height: 1.25;
+  text-align: right;
+  white-space: nowrap;
+  scrollbar-width: none;
+}
+
+.expression::-webkit-scrollbar,
+.result::-webkit-scrollbar {
+  display: none;
+}
+
+.expression.is-placeholder {
+  color: #b9ad99;
+}
+
+.expression.is-long {
+  font-size: 19px;
+}
+
+.result-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 8px;
+  min-height: 55px;
+  margin-top: 3px;
+}
+
+.result-sign {
+  flex: 0 0 auto;
+  color: var(--orange);
+  font-family: var(--font-number);
+  font-size: 23px;
+  font-weight: 600;
+  opacity: 0.72;
+}
+
+.result {
+  max-width: 100%;
+  overflow-x: auto;
+  color: var(--ink);
+  font-family: var(--font-number);
+  font-size: 54px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: -0.8px;
+  line-height: 1;
+  text-align: right;
+  white-space: nowrap;
+  scrollbar-width: none;
+}
+
+.result.is-preview {
+  opacity: 0.55;
+}
+
+.result.is-waiting {
+  opacity: 0.38;
+}
+
+.result.is-final {
+  color: var(--ink);
+}
+
+.result.is-long {
+  font-size: 38px;
+}
+
+.result.is-xlong {
+  font-size: 28px;
+}
+
+.result.is-error {
+  color: #b23d24;
+  font-family: var(--font-sans);
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: 0;
+  opacity: 1;
+}
+
+/* ---------- 按键 ---------- */
+
+.utility-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 50px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  appearance: none;
+  background: linear-gradient(180deg, #fffdf9 0%, #fbf5e9 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 2px 2px rgba(65, 52, 30, 0.03);
+  color: var(--ink);
+  cursor: pointer;
+  font-family: var(--font-number);
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1;
+  touch-action: manipulation;
+  transition:
+    background 0.14s ease,
+    border-color 0.14s ease,
+    box-shadow 0.14s ease,
+    transform 0.1s ease;
+  user-select: none;
+}
+
+.key:hover {
+  border-color: #cfc0a9;
+  background: #fff;
+}
+
+.key:active,
+.key.is-pressed {
+  box-shadow: 0 0 0 3px rgba(239, 108, 56, 0.15);
+  transform: translateY(1px) scale(0.985);
+}
+
+.key:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+
+.key-utility {
+  height: 40px;
+  border-radius: 13px;
+  background: rgba(243, 235, 220, 0.72);
+  color: var(--ink-soft);
+  font-size: 15px;
+}
+
+.key-utility:hover {
+  background: #f7eedc;
+}
+
+.key-clear {
+  color: var(--orange-deep);
+  font-weight: 800;
+}
+
+.key-operator {
+  border-color: #173b34;
+  background: linear-gradient(180deg, #214b42 0%, #173b34 100%);
+  box-shadow: 0 8px 16px rgba(22, 50, 46, 0.18);
+  color: #fff8ec;
+  font-size: 23px;
+}
+
+.key-operator:hover {
+  border-color: #1c443c;
+  background: linear-gradient(180deg, #28574d 0%, #1c443c 100%);
+}
+
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.key-zero {
+  grid-column: span 2;
+  justify-content: flex-start;
+  padding-left: 28px;
+}
+
+.key-equals {
+  height: 52px;
+  margin-top: 8px;
+  border-color: transparent;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #f47e47 0%, #e65c28 100%);
+  box-shadow:
+    0 12px 24px rgba(239, 108, 56, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.26);
+  color: #fffaf2;
+  font-size: 25px;
+}
+
+.key-equals:hover {
+  border-color: transparent;
+  background: linear-gradient(135deg, #f58a56 0%, #e96331 100%);
+}
+
+.mobile-hint {
+  display: none;
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* ---------- 历史记录 ---------- */
+
+.clear-history {
+  flex: 0 0 auto;
+  padding: 6px 10px;
+  border: 1px solid rgba(122, 135, 126, 0.25);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+  font-size: 11px;
+  line-height: 1;
+  transition:
+    background 0.14s ease,
+    border-color 0.14s ease,
+    color 0.14s ease;
+}
+
+.clear-history:hover:not(:disabled) {
+  border-color: rgba(203, 75, 29, 0.35);
+  background: rgba(255, 253, 247, 0.8);
+  color: var(--orange-deep);
+}
+
+.clear-history:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+
+.clear-history:disabled {
+  cursor: not-allowed;
+  opacity: 0.38;
+}
+
+.history-empty {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 220px;
+  padding: 12px 4px 20px;
+  text-align: center;
+}
+
+.empty-graphic {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  margin-bottom: 18px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 26px;
+  background: rgba(255, 253, 247, 0.72);
+  box-shadow: 0 14px 32px rgba(59, 63, 43, 0.07);
+  transform: rotate(-3deg);
+}
+
+.empty-graphic::before,
+.empty-graphic::after {
+  position: absolute;
+  left: 18px;
+  width: 48px;
+  height: 1px;
+  background: rgba(122, 135, 126, 0.14);
+  content: "";
+}
+
+.empty-graphic::before {
+  top: 31px;
+}
+
+.empty-graphic::after {
+  top: 51px;
+}
+
+.empty-graphic span {
+  position: absolute;
+  z-index: 1;
+  font-family: var(--font-number);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.empty-plus {
+  top: 12px;
+  left: 17px;
+  color: var(--orange);
+}
+
+.empty-times {
+  right: 18px;
+  bottom: 11px;
+  color: #4b7b6c;
+  font-size: 25px !important;
+  opacity: 0.7;
+}
+
+.empty-title {
+  margin: 0 0 7px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.empty-desc {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.history-list {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  margin: 0 -4px 0 0;
+  padding-right: 4px;
+  overflow-y: auto;
+  scrollbar-color: rgba(122, 135, 126, 0.3) transparent;
+  scrollbar-width: thin;
+}
+
+.history-list::-webkit-scrollbar {
+  width: 5px;
+}
+
+.history-list::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(122, 135, 126, 0.28);
+}
+
+.history-item {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid rgba(214, 200, 178, 0.56);
+  border-radius: 14px;
+  appearance: none;
+  background: rgba(255, 253, 247, 0.58);
+  color: inherit;
+  cursor: pointer;
+  text-align: right;
+  transition:
+    background 0.14s ease,
+    border-color 0.14s ease,
+    box-shadow 0.14s ease,
+    transform 0.14s ease;
+}
+
+.history-item:hover {
+  border-color: rgba(239, 108, 56, 0.34);
+  background: #fffdf7;
+  box-shadow: 0 6px 16px rgba(50, 51, 35, 0.06);
+  transform: translateY(-1px);
+}
+
+.history-item:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+
+.history-expression {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.history-result {
+  color: var(--ink);
+  font-family: var(--font-number);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.history-note {
+  margin: 14px 0 0;
+  padding-top: 12px;
+  border-top: 1px dashed rgba(153, 132, 99, 0.25);
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* ---------- 页脚、提示 ---------- */
+
+.site-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 6px 4px 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.footer-tech {
+  font-family: var(--font-mono);
+  letter-spacing: 0.2px;
+}
+
+.toast {
+  position: fixed;
+  bottom: 28px;
+  left: 50%;
+  z-index: 50;
+  max-width: calc(100vw - 32px);
+  padding: 11px 16px;
+  border-radius: 999px;
+  background: var(--ink);
+  box-shadow: 0 16px 40px rgba(22, 50, 46, 0.25);
+  color: #fff8ec;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 14px);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+
+.toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.noscript {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  left: 16px;
+  z-index: 80;
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--ink);
+  color: #fff8ec;
+  font-size: 14px;
+  text-align: center;
+}
+
+/* ---------- 响应式 ---------- */
+
+@media (max-width: 1180px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 30px;
+    padding-top: 30px;
+  }
+
+  .app-card {
+    order: -1;
+    width: min(100%, 820px);
+  }
+
+  .intro {
+    width: min(100%, 820px);
+  }
+
+  .intro h1 br {
+    display: none;
+  }
+
+  .intro h1 {
+    font-size: clamp(38px, 5.6vw, 52px);
+  }
+
+  .lede {
+    max-width: 640px;
+  }
+
+  .shortcut-card {
+    max-width: 520px;
+  }
+}
+
+@media (max-width: 720px) {
+  .page {
+    padding: 14px 14px 22px;
+  }
+
+  .site-header {
+    align-items: flex-start;
+  }
+
+  .header-note {
+    display: none;
+  }
+
+  .brand-mark {
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+  }
+
+  .brand-copy strong {
+    font-size: 19px;
+  }
+
+  .hero {
+    gap: 22px;
+    padding: 20px 0 26px;
+  }
+
+  .app-card {
+    grid-template-columns: minmax(0, 1fr);
+    border-radius: 24px;
+  }
+
+  .calculator-panel {
+    padding: 18px;
+  }
+
+  .history-panel {
+    padding: 20px 18px;
+    border-top: 1px solid rgba(214, 200, 178, 0.84);
+    border-left: 0;
+  }
+
+  .history-empty {
+    min-height: 170px;
+  }
+
+  .history-list {
+    max-height: 340px;
+  }
+
+  .panel-head h2,
+  .history-head h2 {
+    font-size: 18px;
+  }
+
+  .display {
+    min-height: 142px;
+    padding: 14px 16px 12px;
+    border-radius: 19px;
+  }
+
+  .expression {
+    font-size: 22px;
+  }
+
+  .result {
+    font-size: 47px;
+  }
+
+  .result.is-long {
+    font-size: 34px;
+  }
+
+  .result.is-xlong {
+    font-size: 25px;
+  }
+
+  .key {
+    height: 54px;
+  }
+
+  .key-utility {
+    height: 42px;
+  }
+
+  .key-equals {
+    height: 54px;
+  }
+
+  .mobile-hint {
+    display: block;
+  }
+
+  .intro {
+    padding: 0 4px;
+  }
+
+  .eyebrow {
+    margin-bottom: 14px;
+  }
+
+  .lede {
+    margin-top: 16px;
+    font-size: 14px;
+  }
+
+  .feature-chips {
+    margin: 20px 0 0;
+  }
+
+  .shortcut-card,
+  .privacy-note {
+    display: none;
+  }
+
+  .site-footer {
+    flex-direction: column;
+    gap: 4px;
+    padding: 2px 4px 0;
+  }
+}
+
+@media (max-width: 420px) {
+  .brand-mark {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+  }
+
+  .brand-plus {
+    top: 7px;
+    left: 8px;
+  }
+
+  .brand-minus {
+    right: 7px;
+    bottom: 8px;
+    font-size: 21px;
+  }
+
+  .brand-copy strong {
+    font-size: 18px;
+    letter-spacing: 1.8px;
+  }
+
+  .brand-copy span {
+    font-size: 8px;
+    letter-spacing: 1.8px;
+  }
+
+  .calculator-panel,
+  .history-panel {
+    padding: 16px;
+  }
+
+  .display {
+    padding: 13px 14px 11px;
+  }
+
+  .result {
+    font-size: 43px;
+  }
+
+  .key {
+    height: 52px;
+    border-radius: 14px;
+    font-size: 20px;
+  }
+
+  .key-utility {
+    height: 40px;
+  }
+
+  .key-equals {
+    height: 52px;
+  }
+
+  .key-zero {
+    padding-left: 22px;
+  }
+
+  .intro h1 {
+    font-size: 36px;
+    letter-spacing: -1.6px;
+  }
+}
+
+@media (max-width: 360px) {
+  .intro h1 {
+    font-size: 32px;
+  }
+
+  .feature-chips {
+    gap: 7px;
+  }
+
+  .chip {
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#calculator">跳到计算器</a>
+
+  <div class="background" aria-hidden="true">
+    <span class="background-orb background-orb-one"></span>
+    <span class="background-orb background-orb-two"></span>
+    <span class="background-grid"></span>
+  </div>
+
+  <div class="page">
+    <header class="site-header">
+      <a class="brand" href="./" aria-label="轻算首页">
+        <span class="brand-mark" aria-hidden="true">
+          <span class="brand-plus">+</span>
+          <span class="brand-minus">−</span>
+        </span>
+        <span class="brand-copy">
+          <strong>轻算</strong>
+          <span>QINGSUAN</span>
+        </span>
+      </a>
+
+      <p class="header-note">
+        <span class="live-dot" aria-hidden="true"></span>
+        纯前端实现 · 数据只留在你的浏览器
+      </p>
+    </header>
+
+    <main class="hero">
+      <section class="intro" aria-labelledby="hero-title">
+        <p class="eyebrow">
+          <span class="eyebrow-line" aria-hidden="true"></span>
+          SIMPLE CALCULATOR
+        </p>
+        <h1 id="hero-title">把计算，<br><span class="highlight">变简单。</span></h1>
+        <p class="lede">
+          一个为日常学习和小额计算准备的轻量工具。<br>
+          支持四则运算、括号、小数和键盘输入。
+        </p>
+
+        <div class="feature-chips" aria-label="功能特点">
+          <span class="chip"><i aria-hidden="true">+</i>四则运算</span>
+          <span class="chip"><i aria-hidden="true">( )</i>括号优先</span>
+          <span class="chip"><i aria-hidden="true">↺</i>历史记录</span>
+          <span class="chip"><i aria-hidden="true">⌨</i>键盘输入</span>
+        </div>
+
+        <div class="shortcut-card">
+          <div class="shortcut-head">
+            <span class="shortcut-icon" aria-hidden="true">⌨</span>
+            <span>键盘也能算</span>
+          </div>
+          <div class="shortcut-keys" aria-hidden="true">
+            <kbd>0–9</kbd>
+            <kbd>+ − × ÷</kbd>
+            <kbd>Enter</kbd>
+            <kbd>Esc</kbd>
+          </div>
+          <p>数字键输入，Enter 计算，Esc 清空。</p>
+        </div>
+
+        <p class="privacy-note">
+          <span class="live-dot" aria-hidden="true"></span>
+          无需注册，不上传计算内容
+        </p>
+      </section>
+
+      <section class="app-card" aria-label="轻算计算器">
+        <section class="calculator-panel" id="calculator" aria-labelledby="calculator-title">
+          <div class="panel-head">
+            <div>
+              <p class="panel-kicker">CALCULATOR</p>
+              <h2 id="calculator-title">四则计算器</h2>
+            </div>
+            <span class="status-pill"><span aria-hidden="true"></span>本地运算</span>
+          </div>
+
+          <div class="display" id="display" data-mode="idle">
+            <div class="display-top">
+              <span class="display-caption">算式</span>
+              <span class="display-mode" id="resultLabel">结果</span>
+            </div>
+            <div class="expression" id="expression" aria-label="当前算式">0</div>
+            <div class="result-row">
+              <span class="result-sign" aria-hidden="true">=</span>
+              <output class="result" id="result">0</output>
+            </div>
+          </div>
+
+          <div class="utility-row" aria-label="编辑算式">
+            <button type="button" class="key key-utility key-clear" data-input="C" aria-label="清空算式" title="清空（Esc）">C</button>
+            <button type="button" class="key key-utility" data-input="backspace" aria-label="删除最后一位" title="退格（Backspace）">⌫</button>
+            <button type="button" class="key key-utility" data-input="(" aria-label="左括号" title="左括号">(</button>
+            <button type="button" class="key key-utility" data-input=")" aria-label="右括号" title="右括号">)</button>
+          </div>
+
+          <div class="keypad" aria-label="数字和运算符">
+            <button type="button" class="key" data-input="7">7</button>
+            <button type="button" class="key" data-input="8">8</button>
+            <button type="button" class="key" data-input="9">9</button>
+            <button type="button" class="key key-operator" data-input="÷" aria-label="除" title="除以">÷</button>
+
+            <button type="button" class="key" data-input="4">4</button>
+            <button type="button" class="key" data-input="5">5</button>
+            <button type="button" class="key" data-input="6">6</button>
+            <button type="button" class="key key-operator" data-input="×" aria-label="乘" title="乘以">×</button>
+
+            <button type="button" class="key" data-input="1">1</button>
+            <button type="button" class="key" data-input="2">2</button>
+            <button type="button" class="key" data-input="3">3</button>
+            <button type="button" class="key key-operator" data-input="−" aria-label="减" title="减去">−</button>
+
+            <button type="button" class="key key-zero" data-input="0">0</button>
+            <button type="button" class="key" data-input="." aria-label="小数点" title="小数点">.</button>
+            <button type="button" class="key key-operator" data-input="+" aria-label="加" title="加上">+</button>
+          </div>
+
+          <button type="button" class="key key-equals" data-input="=" aria-label="等于，计算结果" title="计算（Enter）">=</button>
+
+          <p class="mobile-hint">数字键输入 · Enter 计算 · Esc 清空</p>
+        </section>
+
+        <aside class="history-panel" aria-labelledby="history-title">
+          <div class="history-head">
+            <div>
+              <p class="panel-kicker">HISTORY</p>
+              <h2 id="history-title">计算记录</h2>
+            </div>
+            <button type="button" class="clear-history" id="clearHistory" aria-label="清空计算记录">清空</button>
+          </div>
+
+          <div class="history-empty" id="historyEmpty">
+            <div class="empty-graphic" aria-hidden="true">
+              <span class="empty-plus">+</span>
+              <span class="empty-times">×</span>
+            </div>
+            <p class="empty-title">还没有记录</p>
+            <p class="empty-desc">完成一次计算后，<br>这里会留下你的算式。</p>
+          </div>
+
+          <div class="history-list" id="historyList" hidden></div>
+
+          <p class="history-note">点击结果可继续计算</p>
+        </aside>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>© 2026 轻算 · 课程大作业</span>
+      <span class="footer-tech">HTML · CSS · JavaScript</span>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="sr-only" id="srStatus" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <p class="noscript">这个计算器需要 JavaScript 才能运行，请在浏览器设置中启用 JavaScript 后刷新页面。</p>
+  </noscript>
+  <script>
+/*
+ * 轻算 · 计算器核心
+ * ------------------------------------------------------------
+ * 这个文件只负责“算式如何计算”，不操作页面元素。
+ * 这样既方便在浏览器中运行，也方便用 Node.js 做自动化测试。
+ *
+ * 支持的运算符：+  −  ×  ÷
+ * 支持的语法：整数、小数、括号、一元负号（例如 −5、(−3)）
+ * 运算规则：先乘除、后加减，括号优先。
+ */
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) {
+    module.exports = factory();
+  } else {
+    root.CalculatorCore = factory();
+  }
+})(typeof globalThis !== "undefined" ? globalThis : this, function () {
+  "use strict";
+
+  var MINUS = "−";
+  var OPERATORS = new Set(["+", MINUS, "×", "÷"]);
+
+  class CalculatorError extends Error {
+    constructor(message) {
+      super(message);
+      this.name = "CalculatorError";
+    }
+  }
+
+  function isOperator(char) {
+    return OPERATORS.has(char);
+  }
+
+  function normalizeOperators(expression) {
+    return String(expression)
+      .replace(/×/g, "*")
+      .replace(/÷/g, "/")
+      .replace(/−/g, "-");
+  }
+
+  function countUnclosedParentheses(expression) {
+    var depth = 0;
+    for (var i = 0; i < expression.length; i += 1) {
+      if (expression[i] === "(") depth += 1;
+      if (expression[i] === ")") depth -= 1;
+    }
+    return Math.max(depth, 0);
+  }
+
+  /**
+   * 输入到一半时，用户可能还没写右括号。
+   * 为了实时预览，这里自动补齐右括号；正式计算时同样会补齐。
+   */
+  function autoCloseParentheses(expression) {
+    return expression + ")".repeat(countUnclosedParentheses(expression));
+  }
+
+  function tokenize(expression) {
+    var source = normalizeOperators(expression);
+    var tokens = [];
+    var index = 0;
+
+    while (index < source.length) {
+      var char = source[index];
+
+      if (/\s/.test(char)) {
+        index += 1;
+        continue;
+      }
+
+      if (/[0-9.]/.test(char)) {
+        var rest = source.slice(index);
+        var match = rest.match(/^(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/);
+        if (!match) {
+          throw new CalculatorError("数字格式不正确");
+        }
+        var number = Number(match[0]);
+        if (!Number.isFinite(number)) {
+          throw new CalculatorError("数字超出范围");
+        }
+        tokens.push({ type: "number", value: number });
+        index += match[0].length;
+        continue;
+      }
+
+      if (char === "(" || char === ")") {
+        tokens.push({ type: "paren", value: char });
+        index += 1;
+        continue;
+      }
+
+      if ("+-*/".includes(char)) {
+        tokens.push({ type: "operator", value: char });
+        index += 1;
+        continue;
+      }
+
+      throw new CalculatorError("算式中有无法识别的字符");
+    }
+
+    return tokens;
+  }
+
+  /**
+   * 递归下降解析：
+   *   表达式 := 项 (('+' | '-') 项)*
+   *   项     := 因子 (('*' | '/') 因子)*
+   *   因子   := 数字 | '(' 表达式 ')' | '-' 因子
+   */
+  function evaluate(expression) {
+    var source = String(expression == null ? "" : expression).trim();
+
+    if (!source) {
+      throw new CalculatorError("算式不能为空");
+    }
+
+    var tokens = tokenize(source);
+    var position = 0;
+
+    if (tokens.length === 0) {
+      throw new CalculatorError("算式不能为空");
+    }
+
+    function peek() {
+      return tokens[position];
+    }
+
+    function consume() {
+      var token = tokens[position];
+      position += 1;
+      return token;
+    }
+
+    function parseExpression() {
+      var value = parseTerm();
+      while (peek() && peek().type === "operator" && (peek().value === "+" || peek().value === "-")) {
+        var operator = consume().value;
+        var right = parseTerm();
+        value = operator === "+" ? value + right : value - right;
+      }
+      return value;
+    }
+
+    function parseTerm() {
+      var value = parseFactor();
+      while (peek() && peek().type === "operator" && (peek().value === "*" || peek().value === "/")) {
+        var operator = consume().value;
+        var right = parseFactor();
+        if (operator === "/" && right === 0) {
+          throw new CalculatorError("不能除以 0");
+        }
+        value = operator === "*" ? value * right : value / right;
+      }
+      return value;
+    }
+
+    function parseFactor() {
+      var token = peek();
+      if (!token) {
+        throw new CalculatorError("算式不完整");
+      }
+
+      if (token.type === "operator" && token.value === "-") {
+        consume();
+        return -parseFactor();
+      }
+
+      if (token.type === "number") {
+        consume();
+        return token.value;
+      }
+
+      if (token.type === "paren" && token.value === "(") {
+        consume();
+        var value = parseExpression();
+        var closing = peek();
+        if (!closing || closing.type !== "paren" || closing.value !== ")") {
+          throw new CalculatorError("括号没有闭合");
+        }
+        consume();
+        return value;
+      }
+
+      throw new CalculatorError("算式格式不正确");
+    }
+
+    var result = parseExpression();
+
+    if (position !== tokens.length) {
+      throw new CalculatorError("算式格式不正确");
+    }
+
+    if (!Number.isFinite(result)) {
+      throw new CalculatorError("数值太大，无法计算");
+    }
+
+    return result;
+  }
+
+  /**
+   * 显示数字：保留 12 位有效数字，顺便消除 0.1 + 0.2 这类浮点误差。
+   * 特别大或特别小的数字用科学计数法显示。
+   */
+  function formatNumber(value) {
+    if (typeof value !== "number" || Number.isNaN(value)) {
+      throw new CalculatorError("结果无效");
+    }
+    if (!Number.isFinite(value)) {
+      throw new CalculatorError("数值太大，无法计算");
+    }
+
+    if (Object.is(value, -0)) value = 0;
+
+    var abs = Math.abs(value);
+    if (abs !== 0 && (abs >= 1e12 || abs < 1e-9)) {
+      return value
+        .toExponential(8)
+        .replace(/(\.\d*?)0+e/, "$1e")
+        .replace(/\.e/, "e");
+    }
+
+    var rounded = Number(value.toPrecision(12));
+    return String(rounded);
+  }
+
+  function formatNumberForDisplay(value) {
+    return formatNumber(value)
+      .replace(/^-/, MINUS)
+      .replace(/e-/, "e" + MINUS);
+  }
+
+  /**
+   * 给算式加上适合阅读的空格，例如 12+3×4 → 12 + 3 × 4。
+   * 同时把ASCII减号统一成看起来更舒服的“−”。
+   */
+  function formatExpression(expression) {
+    var source = String(expression == null ? "" : expression)
+      .replace(/\*/g, "×")
+      .replace(/\//g, "÷")
+      .replace(/\u2013/g, MINUS);
+
+    // 先把科学计数法中的 e+/e- 保护起来，避免被当成加减运算符。
+    source = source
+      .replace(/([eE])-/g, "$1\u0001")
+      .replace(/([eE])\+/g, "$1\u0002");
+
+    var result = "";
+    for (var i = 0; i < source.length; i += 1) {
+      var char = source[i];
+      if (char === "-") char = MINUS;
+
+      if (isOperator(char)) {
+        var previous = source[i - 1];
+        var isUnaryMinus = char === MINUS && (!previous || isOperator(previous) || previous === "(");
+        if (isUnaryMinus) {
+          result += MINUS;
+        } else {
+          result += " " + char + " ";
+        }
+      } else {
+        result += char;
+      }
+    }
+
+    return result
+      .replace(/\u0001/g, MINUS)
+      .replace(/\u0002/g, "+")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  /**
+   * 输入过程中的“实时结果”。
+   * 如果结尾是还没填完的运算符、小数点或左括号，就先忽略这些尾巴再试算。
+   * 真正除以 0 等错误依然会返回 null，避免显示误导性的预览。
+   */
+  function previewExpression(expression) {
+    var candidate = String(expression == null ? "" : expression).trim();
+    if (!candidate) return null;
+
+    candidate = candidate.replace(/[+\-−×÷.(]+$/g, "");
+    if (!candidate) return null;
+
+    try {
+      return evaluate(autoCloseParentheses(candidate));
+    } catch (error) {
+      return null;
+    }
+  }
+
+  /**
+   * 判断算式末尾的“−”是不是一元负号。
+   * 例如：−5、5×(−3)、5×−3 中的减号是一元负号。
+   */
+  function endsWithUnaryMinus(expression) {
+    if (!expression.endsWith(MINUS)) return false;
+    var previous = expression[expression.length - 2];
+    return !previous || isOperator(previous) || previous === "(";
+  }
+
+  class Calculator {
+    constructor() {
+      this.reset();
+    }
+
+    reset() {
+      this.expression = "";
+      this.result = "0";
+      this.justEvaluated = false;
+      this.error = null;
+      this.notice = null;
+      this._entry = null;
+    }
+
+    takeEntry() {
+      var entry = this._entry;
+      this._entry = null;
+      return entry;
+    }
+
+    useValue(value) {
+      var numeric = typeof value === "number" ? value : evaluate(String(value));
+      var text = formatNumber(numeric);
+      this.reset();
+      this.expression = text;
+      this.result = text;
+      this.justEvaluated = true;
+      return this.getState();
+    }
+
+    getState() {
+      var mode = "idle";
+      var result = "0";
+
+      if (this.error) {
+        mode = "error";
+        result = this.error;
+      } else if (this.justEvaluated) {
+        mode = "final";
+        result = this.result;
+      } else if (this.expression) {
+        var preview = previewExpression(this.expression);
+        if (preview === null) {
+          mode = "waiting";
+          result = "…";
+        } else {
+          mode = "preview";
+          result = formatNumber(preview);
+        }
+      }
+
+      return {
+        expression: this.expression,
+        expressionDisplay: formatExpression(this.expression),
+        result: result,
+        mode: mode,
+        justEvaluated: this.justEvaluated,
+        error: this.error,
+        notice: this.notice,
+        canUndoResult: this.justEvaluated
+      };
+    }
+
+    press(key) {
+      var input = String(key);
+      this.notice = null;
+      this._entry = null;
+
+      if (input === "C") {
+        this.reset();
+        return this.getState();
+      }
+
+      if (input === "backspace") {
+        if (this.error || this.justEvaluated) {
+          this.reset();
+          return this.getState();
+        }
+        this.expression = this.expression.slice(0, -1);
+        if (!this.expression) {
+          this.result = "0";
+        }
+        return this.getState();
+      }
+
+      if (this.error) {
+        // 出错后继续输入：先回到干净状态，再处理这次按键。
+        if (input === "=") {
+          this.reset();
+          return this.getState();
+        }
+        this.reset();
+      }
+
+      if (this.justEvaluated && input !== "=") {
+        if (input === ")" || input === "(") {
+          this.reset();
+        } else if (input === "+" || input === MINUS || input === "×" || input === "÷") {
+          this.expression = this.result;
+          this.justEvaluated = false;
+        } else {
+          this.reset();
+        }
+      }
+
+      if (input === "=") {
+        this.handleEquals();
+      } else if (input === "(" || input === ")") {
+        if (input === "(") this.handleOpenParenthesis();
+        else this.handleCloseParenthesis();
+      } else if (input === ".") {
+        this.handleDecimalPoint();
+      } else if (isOperator(input)) {
+        this.handleOperator(input);
+      } else if (/^[0-9]$/.test(input)) {
+        this.handleDigit(input);
+      }
+
+      return this.getState();
+    }
+
+    handleDigit(digit) {
+      if (this.expression.endsWith(")")) {
+        this.expression += "×" + digit;
+        return;
+      }
+
+      var segment = (this.expression.match(/[0-9.]+$/) || [""])[0];
+      if (segment === "0") {
+        this.expression = this.expression.slice(0, -1) + digit;
+      } else {
+        this.expression += digit;
+      }
+    }
+
+    handleDecimalPoint() {
+      if (this.expression.endsWith(")")) {
+        this.expression += "×0.";
+        return;
+      }
+
+      var segment = (this.expression.match(/[0-9.]+$/) || [""])[0];
+      if (segment.includes(".")) return;
+
+      if (!segment) {
+        this.expression += "0.";
+      } else {
+        this.expression += ".";
+      }
+    }
+
+    handleOperator(operator) {
+      if (!this.expression) {
+        if (operator === MINUS) this.expression = MINUS;
+        return;
+      }
+
+      var last = this.expression[this.expression.length - 1];
+
+      if (last === "(") {
+        if (operator === MINUS) this.expression += MINUS;
+        return;
+      }
+
+      if (endsWithUnaryMinus(this.expression)) {
+        return;
+      }
+
+      if (isOperator(last)) {
+        this.expression = this.expression.slice(0, -1) + operator;
+        return;
+      }
+
+      if (last === ".") {
+        this.expression = this.expression.slice(0, -1) + operator;
+        return;
+      }
+
+      this.expression += operator;
+    }
+
+    handleOpenParenthesis() {
+      if (this.justEvaluated) {
+        this.expression = "";
+        this.result = "0";
+        this.justEvaluated = false;
+      }
+
+      var last = this.expression[this.expression.length - 1];
+      if (last && (last === ")" || last === "." || /[0-9]/.test(last))) {
+        this.expression += "×(";
+      } else {
+        this.expression += "(";
+      }
+    }
+
+    handleCloseParenthesis() {
+      if (!this.expression) return;
+      if (countUnclosedParentheses(this.expression) === 0) return;
+
+      var last = this.expression[this.expression.length - 1];
+      if (isOperator(last) || last === "(") return;
+
+      if (last === ".") {
+        this.expression += "0)";
+      } else {
+        this.expression += ")";
+      }
+    }
+
+    handleEquals() {
+      if (this.justEvaluated) return;
+
+      if (!this.expression) {
+        this.notice = "还没有输入算式";
+        return;
+      }
+
+      var last = this.expression[this.expression.length - 1];
+      if (isOperator(last) || last === "(") {
+        this.notice = "算式不完整，请继续输入";
+        return;
+      }
+
+      var completeExpression = autoCloseParentheses(this.expression);
+
+      try {
+        var value = evaluate(completeExpression);
+        var text = formatNumber(value);
+
+        this.expression = completeExpression;
+        this.result = text;
+        this.justEvaluated = true;
+        this.error = null;
+        this._entry = {
+          expression: this.expression,
+          expressionDisplay: formatExpression(this.expression),
+          result: this.result,
+          resultDisplay: formatNumberForDisplay(value),
+          value: value
+        };
+      } catch (error) {
+        this.error = error instanceof CalculatorError ? error.message : "计算出错了";
+      }
+    }
+  }
+
+  return {
+    Calculator: Calculator,
+    CalculatorError: CalculatorError,
+    evaluate: evaluate,
+    formatNumber: formatNumber,
+    formatNumberForDisplay: formatNumberForDisplay,
+    formatExpression: formatExpression,
+    previewExpression: previewExpression,
+    autoCloseParentheses: autoCloseParentheses,
+    tokenize: tokenize
+  };
+});
+
+  </script>
+  <script>
+/*
+ * 轻算 · 页面交互
+ * ------------------------------------------------------------
+ * 负责按钮事件、键盘输入、结果显示和计算历史的本地保存。
+ */
+(function () {
+  "use strict";
+
+  var Core = window.CalculatorCore;
+  if (!Core) {
+    console.error("计算器核心脚本没有加载成功。");
+    return;
+  }
+
+  var STORAGE_KEY = "qingsuan-history-v1";
+  var MAX_HISTORY = 24;
+  var calculator = new Core.Calculator();
+  var historyEntries = loadHistory();
+  var toastTimer = null;
+
+  var elements = {
+    display: document.getElementById("display"),
+    expression: document.getElementById("expression"),
+    result: document.getElementById("result"),
+    resultLabel: document.getElementById("resultLabel"),
+    resultPanel: document.getElementById("resultPanel"),
+    historyList: document.getElementById("historyList"),
+    historyEmpty: document.getElementById("historyEmpty"),
+    clearHistory: document.getElementById("clearHistory"),
+    toast: document.getElementById("toast"),
+    srStatus: document.getElementById("srStatus"),
+    buttons: Array.prototype.slice.call(document.querySelectorAll("[data-input]"))
+  };
+
+  function loadHistory() {
+    try {
+      var saved = window.localStorage.getItem(STORAGE_KEY);
+      if (!saved) return [];
+      var parsed = JSON.parse(saved);
+      if (!Array.isArray(parsed)) return [];
+
+      return parsed
+        .filter(function (entry) {
+          return (
+            entry &&
+            typeof entry.expressionDisplay === "string" &&
+            typeof entry.resultDisplay === "string" &&
+            typeof entry.value === "number" &&
+            Number.isFinite(entry.value)
+          );
+        })
+        .slice(0, MAX_HISTORY);
+    } catch (error) {
+      return [];
+    }
+  }
+
+  function saveHistory() {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(historyEntries.slice(0, MAX_HISTORY)));
+    } catch (error) {
+      // 浏览器禁用了本地存储时，计算功能仍然可以正常使用。
+    }
+  }
+
+  function displayMinus(text) {
+    return String(text).replace(/^-/, "−").replace(/e-/, "e−");
+  }
+
+  function setResultLengthClass(text) {
+    elements.result.classList.remove("is-long", "is-xlong");
+    if (text.length > 18) {
+      elements.result.classList.add("is-xlong");
+    } else if (text.length > 12) {
+      elements.result.classList.add("is-long");
+    }
+  }
+
+  function scrollDisplayToEnd() {
+    elements.expression.scrollLeft = elements.expression.scrollWidth;
+  }
+
+  function updateDisplay(state) {
+    var expressionText = state.expressionDisplay;
+    if (!expressionText) {
+      expressionText = "0";
+    }
+    if (state.mode === "final" || state.mode === "error") {
+      expressionText += " =";
+    }
+
+    elements.expression.textContent = expressionText;
+    elements.expression.classList.toggle("is-placeholder", !state.expression);
+    elements.expression.classList.toggle("is-long", expressionText.length > 30);
+
+    var resultText;
+    if (state.mode === "error") {
+      resultText = state.result;
+    } else {
+      resultText = displayMinus(state.result);
+    }
+
+    elements.result.textContent = resultText;
+    elements.display.dataset.mode = state.mode;
+
+    elements.result.classList.toggle("is-preview", state.mode === "preview");
+    elements.result.classList.toggle("is-waiting", state.mode === "waiting");
+    elements.result.classList.toggle("is-error", state.mode === "error");
+    elements.result.classList.toggle("is-final", state.mode === "final");
+    setResultLengthClass(resultText);
+
+    var labels = {
+      idle: "结果",
+      preview: "实时结果",
+      final: "计算结果",
+      waiting: "结果",
+      error: "提示"
+    };
+    elements.resultLabel.textContent = labels[state.mode] || "结果";
+
+    scrollDisplayToEnd();
+  }
+
+  function announce(message) {
+    if (!elements.srStatus) return;
+    elements.srStatus.textContent = "";
+    window.setTimeout(function () {
+      elements.srStatus.textContent = message;
+    }, 30);
+  }
+
+  function showToast(message) {
+    elements.toast.textContent = message;
+    elements.toast.classList.add("is-visible");
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(function () {
+      elements.toast.classList.remove("is-visible");
+    }, 2200);
+  }
+
+  function pulseDisplay() {
+    elements.display.classList.remove("is-pulsing");
+    // 强制浏览器重新计算样式，让同一个动画可以连续触发。
+    void elements.display.offsetWidth;
+    elements.display.classList.add("is-pulsing");
+    window.setTimeout(function () {
+      elements.display.classList.remove("is-pulsing");
+    }, 420);
+  }
+
+  function announceState(state) {
+    if (state.mode === "final") {
+      announce("计算结果是 " + displayMinus(state.result));
+    } else if (state.mode === "error") {
+      announce("计算失败：" + state.result);
+    }
+  }
+
+  function renderHistory() {
+    elements.historyList.textContent = "";
+    elements.historyEmpty.hidden = historyEntries.length > 0;
+    elements.clearHistory.disabled = historyEntries.length === 0;
+    elements.historyList.hidden = historyEntries.length === 0;
+
+    historyEntries.forEach(function (entry) {
+      var button = document.createElement("button");
+      button.type = "button";
+      button.className = "history-item";
+      button.setAttribute(
+        "aria-label",
+        "复用结果 " + entry.resultDisplay + "，原算式 " + entry.expressionDisplay
+      );
+
+      var expression = document.createElement("span");
+      expression.className = "history-expression";
+      expression.textContent = entry.expressionDisplay;
+
+      var result = document.createElement("span");
+      result.className = "history-result";
+      result.textContent = entry.resultDisplay;
+
+      button.appendChild(expression);
+      button.appendChild(result);
+
+      button.addEventListener("click", function (event) {
+        var state = calculator.useValue(entry.value);
+        updateDisplay(state);
+        announce("已载入计算结果 " + entry.resultDisplay);
+        showToast("结果已载入，可以继续计算");
+        saveHistory();
+        if (event.detail > 0) button.blur();
+      });
+
+      elements.historyList.appendChild(button);
+    });
+  }
+
+  function addHistoryEntry(entry) {
+    var newEntry = {
+      id:
+        window.crypto && typeof window.crypto.randomUUID === "function"
+          ? window.crypto.randomUUID()
+          : String(Date.now()) + "-" + Math.random().toString(16).slice(2),
+      expression: entry.expression,
+      expressionDisplay: entry.expressionDisplay,
+      result: entry.result,
+      resultDisplay: entry.resultDisplay,
+      value: entry.value
+    };
+
+    historyEntries.unshift(newEntry);
+    historyEntries = historyEntries.slice(0, MAX_HISTORY);
+    saveHistory();
+    renderHistory();
+  }
+
+  function handleInput(input) {
+    var state = calculator.press(input);
+    updateDisplay(state);
+
+    var entry = calculator.takeEntry();
+    if (entry) {
+      addHistoryEntry(entry);
+    }
+
+    if (state.notice) {
+      showToast(state.notice);
+      pulseDisplay();
+    }
+
+    announceState(state);
+  }
+
+  function pressFeedback(input) {
+    var button = elements.buttons.find(function (item) {
+      return item.dataset.input === input;
+    });
+    if (!button) return;
+    button.classList.add("is-pressed");
+    window.setTimeout(function () {
+      button.classList.remove("is-pressed");
+    }, 130);
+  }
+
+  function handleButtonClick(event) {
+    var button = event.currentTarget;
+    handleInput(button.dataset.input);
+    // 鼠标点击后主动移走焦点，这样按 Enter 时不会再次触发上一个按钮。
+    if (event.detail > 0) {
+      button.blur();
+    }
+  }
+
+  elements.buttons.forEach(function (button) {
+    button.addEventListener("click", handleButtonClick);
+  });
+
+  elements.clearHistory.addEventListener("click", function (event) {
+    historyEntries = [];
+    saveHistory();
+    renderHistory();
+    showToast("计算记录已清空");
+    if (event.detail > 0) elements.clearHistory.blur();
+  });
+
+  var keyboardMap = {
+    "*": "×",
+    x: "×",
+    X: "×",
+    "/": "÷",
+    "-": "−",
+    "+": "+",
+    "(": "(",
+    ")": ")",
+    ".": ".",
+    Enter: "=",
+    "=": "=",
+    Backspace: "backspace",
+    Escape: "C",
+    Delete: "C",
+    c: "C",
+    C: "C"
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+
+    var target = event.target;
+    var interactive = target && target.closest && target.closest("button, a, input, textarea, select, [contenteditable]");
+    if (interactive && (event.key === "Enter" || event.key === " ")) {
+      // 让聚焦的按钮/链接先完成自己的操作，避免一次按键触发两个动作。
+      return;
+    }
+
+    var input;
+    if (/^[0-9]$/.test(event.key)) {
+      input = event.key;
+    } else if (Object.prototype.hasOwnProperty.call(keyboardMap, event.key)) {
+      input = keyboardMap[event.key];
+    } else {
+      return;
+    }
+
+    event.preventDefault();
+    pressFeedback(input);
+    handleInput(input);
+  });
+
+  renderHistory();
+  updateDisplay(calculator.getState());
+})();
+
+  </script>
+</body>
+</html>
